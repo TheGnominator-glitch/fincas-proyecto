@@ -1,14 +1,48 @@
-// Pantalla temporal para comprobar que React y Tailwind funcionan.
+// Rutas de la aplicación
+import { Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+import useAuth from './hooks/useAuth';
+import Login from './pages/Login';
+import Registro from './pages/Registro';
+import Dashboard from './pages/Dashboard';
+import Comunidades from './pages/Comunidades';
+import Propietarios from './pages/Propietarios';
+import Propiedades from './pages/Propiedades';
+import Recibos from './pages/Recibos';
+import Usuarios from './pages/Usuarios';
+
 function App() {
+  const { token } = useAuth();
+
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-6">
-      <div className="bg-white rounded-lg shadow p-8 max-w-md text-center">
-        <h1 className="text-2xl font-bold text-slate-800">Gestión de Fincas</h1>
-        <p className="mt-2 text-slate-600">
-          Frontend funcionando con React, Vite y TailwindCSS.
-        </p>
-      </div>
-    </main>
+    <Routes>
+      {/* Páginas públicas */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/registro" element={<Registro />} />
+
+      {/* Páginas que necesitan sesión, todas dentro del Layout */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<Layout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/comunidades" element={<Comunidades />} />
+          <Route path="/propietarios" element={<Propietarios />} />
+          <Route path="/propiedades" element={<Propiedades />} />
+          <Route path="/recibos" element={<Recibos />} />
+          <Route
+            path="/usuarios"
+            element={
+              <ProtectedRoute roles={['admin']}>
+                <Usuarios />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+      </Route>
+
+      {/* Cualquier otra dirección */}
+      <Route path="*" element={<Navigate to={token ? '/dashboard' : '/login'} replace />} />
+    </Routes>
   );
 }
 
